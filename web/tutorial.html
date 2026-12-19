@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>新手教程 · 中医药生存卡牌</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/ink.css?v=5">
+  <link rel="stylesheet" href="/static/tutorial.css?v=4">
+</head>
+<body class="ink tutorial">
+  <div class="desk-bg"></div>
+  <div class="grime"></div>
+  <div class="blood-pulse"></div>
+
+  <header class="run-top">
+    <div class="run-brand">
+      <span class="seal">医</span>
+      <div class="run-brand-text">
+        <b>新手教程</b>
+        <span>连续 3 回合 · 固定牌序</span>
+      </div>
+    </div>
+    <div class="run-vitals" id="vitals"></div>
+    <a class="mini-btn" href="/">退出教程</a>
+  </header>
+
+  <main class="run-main">
+    <section class="board run-board">
+      <div class="run-bar">
+        <span class="run-round" id="roundLabel">第 1 / 3 回合</span>
+        <span class="run-goal-short" id="goalShort"></span>
+      </div>
+      <section class="env" id="env"></section>
+      <div class="preview" id="preview"></div>
+      <div class="played" id="played"></div>
+      <div class="hand" id="hand"></div>
+      <div class="actions" id="actions"></div>
+    </section>
+
+    <aside class="run-side">
+      <section class="run-panel">
+        <div class="run-kicker">本回合目标</div>
+        <div class="run-goal" id="goal"></div>
+        <div class="run-hint" id="hint"></div>
+      </section>
+      <section class="run-panel run-log">
+        <div class="run-kicker">记录</div>
+        <div id="log"></div>
+      </section>
+      <details class="manual">
+        <summary>机制手册（边角）</summary>
+        <p><b>弃 1 抽 1</b>：出牌阶段可用，每回合最多 2 次，弃 1 张抽 1 张，不花行动点。</p>
+        <p><b>手牌上限 7</b>：回合末超过 7 张要弃到 7。</p>
+        <p><b>配伍</b>：正式局选 2~5 张，必须匹配方剂表里的完整原方或固定药对；本教程先学附子+白术药对。</p>
+        <p><b>方效</b>：每条配方各有一条专属增益，配伍牌打出时自动结算。例如附子+白术的「温阳健脾」：本回合已覆盖「祛湿」时，回复 1 点生命。</p>
+        <p><b>攻心</b>：每回合最多 1 次；毒 −3 后不会连环触发。</p>
+        <p><b>证候</b>：上限 2 层，只加环境伤害，不加攻心。</p>
+        <p><b>调和</b>：配伍不丢标签；调和牌只参与降毒。</p>
+      </details>
+    </aside>
+  </main>
+
+  <div class="overlay hidden" id="overlay"></div>
+  <script src="/static/card-view.js?v=2"></script>
+  <script src="/static/tutorial.js?v=8"></script>
+</body>
+</html>

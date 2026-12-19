@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>中医药生存卡牌 · 诊案</title>
+<link rel="stylesheet" href="/static/style.css?v=7">
+  <link rel="stylesheet" href="/static/ink.css?v=5">
+</head>
+<body class="ink">
+  <div class="desk-bg"></div>
+  <div class="grime"></div>
+  <div class="blood-pulse"></div>
+
+  <section class="home" id="home">
+    <div class="home-card">
+      <div class="home-seal">医</div>
+      <h1>中医药生存卡牌</h1>
+      <p class="home-sub">环境出证 · 辨证 · 配药合方 · 撑过九回合</p>
+      <div class="home-menu">
+        <button class="home-btn primary" id="btnStart" type="button">开始游戏</button>
+        <button class="home-btn tutorial-entry" id="btnTutorial" type="button">新手教程<span class="home-badge">推荐</span></button>
+        <button class="home-btn hidden" id="btnContinue" type="button">继续上局</button>
+        <button class="home-btn" id="btnHelp" type="button">玩法说明</button>
+        <button class="home-btn" id="btnSoundHome" type="button">音效 开</button>
+      </div>
+      <div class="home-foot">28 张牌 · 9 回合 · 单局 5~10 分钟</div>
+    </div>
+  </section>
+
+  <div class="game hidden" id="game">
+    <header class="topbar">
+      <div class="brand">
+        <span class="seal">医</span>
+        <div class="brand-text">
+          <span class="title">中医药生存卡牌</span>
+          <span class="round" id="roundLabel">第 1 / 9 回合</span>
+        </div>
+      </div>
+      <div class="vitals">
+        <div class="hp">
+          <div class="hp-row"><span class="hp-label">生命</span><span class="hp-text" id="hpText">18 / 18</span></div>
+          <div class="hp-bar"><div class="hp-fill" id="hpFill"></div></div>
+        </div>
+        <div class="chips" id="chips"></div>
+        <button class="sound-toggle" id="soundToggle" type="button" title="切换音效">音效 开</button>
+        <button class="sound-toggle" id="menuButton" type="button" title="返回主菜单">菜单</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="board">
+        <section class="env" id="env"></section>
+        <div class="preview" id="preview">正在连接对局……</div>
+        <div class="played" id="played"></div>
+        <div class="hand" id="hand"></div>
+        <div class="actions" id="actions"></div>
+        <div class="hint-line">数字键 1-7 选牌 · Enter 出牌 · F 合方 · 空格结束回合 · Esc 取消</div>
+      </section>
+
+      <aside class="side">
+        <section class="stats" id="stats"></section>
+        <section class="log" id="log"></section>
+      </aside>
+    </main>
+  </div>
+
+  <div class="timeline hidden" id="timeline"></div>
+  <div class="overlay hidden" id="overlay"></div>
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/card-view.js?v=2"></script>
+  <script src="/static/sound.js"></script>
+<script src="/static/game.js?v=11"></script>
+</body>
+</html>

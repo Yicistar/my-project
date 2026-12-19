@@ -1,0 +1,112 @@
+/* 新手教程：连续 3 回合、固定牌序。 */
+
+.run-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 26px;
+  border-bottom: 1px solid rgba(217, 164, 65, .28);
+  background: linear-gradient(180deg, rgba(14, 8, 3, .94), rgba(14, 8, 3, .72));
+  color: #f3e5c8;
+}
+.run-brand { display: flex; align-items: center; gap: 11px; }
+.run-brand .seal {
+  width: 30px; height: 30px; border-radius: 5px;
+  display: grid; place-items: center;
+  background: #b23a2e; color: #fff;
+  font-family: "STSong", "SimSun", serif; font-size: 16px;
+}
+.run-brand-text { display: flex; flex-direction: column; line-height: 1.35; }
+.run-brand-text b { font-size: 14px; letter-spacing: 3px; }
+.run-brand-text span { font-size: 9px; letter-spacing: 2px; color: #b79a6e; }
+.run-vitals {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 12px;
+  color: #e9d6b4;
+  letter-spacing: 1px;
+}
+.run-vitals b { color: #fff; font-weight: 600; }
+.run-vitals .danger { color: #e08a6a; }
+.run-vitals .good { color: #a6c79a; }
+
+.run-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
+  gap: 16px;
+  padding: 16px 24px 20px;
+}
+.run-board { min-height: 0; }
+.run-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 4px;
+}
+.run-round {
+  font-family: "STSong", "SimSun", serif;
+  font-size: 20px;
+  letter-spacing: 3px;
+  color: #f3e5c8;
+}
+.run-goal-short { margin-left: auto; font-size: 11px; color: #b79a6e; }
+
+.run-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.run-panel {
+  background: linear-gradient(180deg, #f7ecd4, #ead9b6);
+  border: 1px solid #c9a877;
+  border-radius: 4px;
+  box-shadow: 0 18px 30px rgba(0, 0, 0, .4);
+  padding: 16px 18px;
+  color: #3a2a18;
+}
+.run-kicker { margin-bottom: 8px; font-size: 10px; letter-spacing: 3px; color: #9a7a4e; }
+.run-goal { font-size: 13px; line-height: 1.9; color: #4a3824; }
+.run-hint {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(120, 80, 40, .25);
+  font-size: 12px;
+  line-height: 1.8;
+  color: #9a4a2e;
+}
+.run-log { flex: 1; min-height: 90px; display: flex; flex-direction: column; }
+.run-log #log { overflow-y: auto; font-size: 12px; line-height: 1.8; color: #5a4630; }
+.run-log .log-item { border-bottom: 1px solid rgba(120, 80, 40, .12); padding: 4px 0; }
+.run-log .log-item.hit { color: #a8382a; }
+.run-log .log-item.good { color: #4d7350; }
+
+.manual {
+  background: rgba(20, 12, 6, .55);
+  border: 1px solid rgba(217, 164, 65, .22);
+  color: #d8c39a;
+  font-size: 11px;
+  line-height: 1.8;
+  padding: 10px 14px;
+}
+.manual summary { cursor: pointer; letter-spacing: 1px; color: #e9d6b4; }
+.manual p { margin: 8px 0 0; }
+.manual b { color: #f3e5c8; }
+
+.mini-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid rgba(217, 164, 65, .35);
+  background: rgba(20, 12, 6, .55);
+  color: #e8d5b0;
+  font: 11px/1 "Microsoft YaHei UI", sans-serif;
+  letter-spacing: 1px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mini-btn:hover { border-color: #d9a441; }
+
+@media (max-width: 1000px) {
+  .run-main { grid-template-columns: 1fr; overflow-y: auto; }
+}

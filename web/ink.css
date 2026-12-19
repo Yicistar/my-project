@@ -1,0 +1,348 @@
+/* 诊案主题：木桌、卷轴、扇形手牌、状态驱动的脏化。 */
+
+body.ink {
+  --bg: #1a1009;
+  --panel: #f7ecd4;
+  --panel-alt: #edddba;
+  --ink: #2a1a0c;
+  --ink-soft: #6b5438;
+  --ink-faint: #9a8260;
+  --border: #c9a877;
+  --accent: #b06a2c;
+  --accent-soft: #e4c9a4;
+  --red: #a8382a;
+  --red-soft: rgba(168, 56, 42, .12);
+  --green: #4d7350;
+  --toxin: #6c2c46;
+  --syndrome: #5b4a72;
+  background: #1a1009;
+  color: var(--ink);
+}
+
+/* ---------- 桌面 ---------- */
+.desk-bg {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 0 19.8%, rgba(0, 0, 0, .45) 19.8% 20%, transparent 20% 39.8%, rgba(0, 0, 0, .45) 39.8% 40%, transparent 40% 59.8%, rgba(0, 0, 0, .45) 59.8% 60%, transparent 60% 79.8%, rgba(0, 0, 0, .45) 79.8% 80%, transparent 80%),
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, .18) 0 2px, transparent 2px 14px),
+    radial-gradient(ellipse at 30% 0%, #7a4a22, #1b0f07 70%);
+}
+.desk-bg::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 40% 30% at 85% 10%, rgba(60, 10, 40, .5), transparent 70%),
+    radial-gradient(ellipse 30% 20% at 10% 90%, rgba(60, 10, 40, .38), transparent 70%);
+  opacity: 0; transition: opacity .8s ease;
+}
+.desk-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(10, 4, 2, .75) 100%);
+  opacity: .55; transition: opacity .6s ease, background .6s ease;
+}
+body.ink.dmg-1 .desk-bg::after { opacity: .72; }
+body.ink.dmg-2 .desk-bg::after {
+  opacity: .92;
+  background: radial-gradient(ellipse at 50% 45%, transparent 26%, rgba(60, 6, 2, .88) 100%);
+}
+body.ink.tox-high .desk-bg::before { opacity: 1; }
+body.ink.syn-1 .desk-bg::before { opacity: .5; }
+
+/* ---------- 顶栏 ---------- */
+body.ink .topbar {
+  background: linear-gradient(180deg, rgba(14, 8, 3, .94), rgba(14, 8, 3, .58));
+  border-bottom: 1px solid rgba(217, 164, 65, .28);
+  color: #f3e5c8;
+}
+body.ink .topbar .title { color: #f3e5c8; letter-spacing: 3px; }
+body.ink .topbar .round, body.ink .topbar .hp-label { color: #c9b18a; }
+body.ink .topbar .hp-text { color: #f3e5c8; }
+body.ink .topbar .chip {
+  background: rgba(255, 255, 255, .06);
+  border-color: rgba(217, 164, 65, .28);
+  color: #e9d6b4;
+}
+body.ink .topbar .chip .pip { border-color: #d9a441; }
+body.ink .topbar .chip .pip.on { background: #d9a441; }
+body.ink .topbar .sound-toggle {
+  background: transparent; border-color: rgba(217, 164, 65, .3); color: #e9d6b4;
+}
+body.ink .hp-bar { height: 12px; background: rgba(0, 0, 0, .45); border-color: rgba(217, 164, 65, .35); }
+body.ink .hp-fill { background: linear-gradient(90deg, #7fb08a, #d9a441); box-shadow: 0 0 14px rgba(217, 164, 65, .45); }
+
+/* ---------- 环境卷轴 ---------- */
+body.ink .env {
+  position: relative;
+  background: linear-gradient(180deg, #f8eed6, #ecd9b3);
+  border: none;
+  border-radius: 3px;
+  padding: 24px 38px 18px;
+  box-shadow: 0 26px 50px rgba(0, 0, 0, .5), inset 0 0 70px rgba(150, 110, 60, .18);
+}
+body.ink .env::before,
+body.ink .env::after {
+  content: ""; position: absolute; top: -12px; bottom: -12px; width: 18px;
+  background: linear-gradient(90deg, #3a1f0e, #8a5a2c 45%, #5a3418);
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, .45);
+}
+body.ink .env::before { left: -14px; }
+body.ink .env::after { right: -14px; }
+body.ink .env.enter { animation: inkUnroll .45s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes inkUnroll {
+  from { transform: scaleX(.55) rotateX(12deg); opacity: .2; }
+  to { transform: none; opacity: 1; }
+}
+body.ink .env-name { font-size: 28px; letter-spacing: 8px; color: #3a2410; }
+body.ink .env-stage { color: #9a7a4e; }
+body.ink .symptom { border-top-color: rgba(120, 80, 40, .15); }
+body.ink .symptom-name { font-size: 17px; color: #3a2a18; }
+body.ink .arrow { color: #b08a52; }
+body.ink .covered-mark { color: #4d7350; }
+
+/* ---------- 扇形手牌 ---------- */
+body.ink .hand {
+  position: relative;
+  gap: 0;
+  padding: 24px 36px 12px;
+  align-items: flex-end;
+  perspective: 1200px;
+}
+body.ink .hand::before {
+  content: ""; position: absolute; left: 2%; right: 2%; bottom: 6px; height: 34px;
+  background: linear-gradient(180deg, #6b3f1e, #2e1808);
+  border-radius: 8px;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 220, 160, .18);
+}
+body.ink .card {
+  position: relative;
+  z-index: 1;
+  margin-left: -22px;
+  background: linear-gradient(180deg, #fbf2dc, #ecdbb8);
+  border: 1px solid #c9a877;
+  border-radius: 6px;
+  transform: translateX(var(--shift, 0px)) rotate(var(--rot, 0deg)) translateY(var(--lift, 0px));
+  transform-origin: 50% 100%;
+  box-shadow: 0 18px 26px rgba(0, 0, 0, .45), 0 4px 0 rgba(120, 80, 40, .5);
+  transition: transform .14s ease-out, box-shadow .14s ease-out, border-color .14s;
+}
+body.ink .card:first-child { margin-left: 0; }
+body.ink .card::after {
+  content: ""; position: absolute; inset: 5px; border-radius: 3px;
+  border: 1px solid rgba(176, 106, 44, .25); pointer-events: none;
+}
+body.ink .card:hover,
+body.ink .card.selected {
+  z-index: 8;
+  transform: translateX(var(--shift, 0px)) rotate(0deg) translateY(-12px) scale(1.18);
+}
+body.ink .card:hover {
+  box-shadow: 0 28px 44px rgba(0, 0, 0, .55), 0 5px 0 rgba(120, 80, 40, .4);
+}
+body.ink .card.selected {
+  border-color: #d9a441;
+  box-shadow:
+    0 0 0 2px #d9a441,
+    0 24px 40px rgba(0, 0, 0, .58),
+    0 0 30px rgba(217, 164, 65, .32);
+}
+body.ink .card.shift-left { --shift: -12px; }
+body.ink .card.shift-right { --shift: 12px; }
+body.ink .card .name { color: #2a1a0c; }
+body.ink .card .kind { color: #9a7a4e; }
+body.ink .card .toxin { color: #8a6a42; }
+body.ink .card .toxin.has { color: #a8382a; }
+
+/* ---------- 右侧纸笺 ---------- */
+body.ink .stats,
+body.ink .log {
+  background: linear-gradient(180deg, #f7ecd4, #ead9b6);
+  border: 1px solid #c9a877;
+  border-radius: 4px;
+  box-shadow: 0 18px 30px rgba(0, 0, 0, .4);
+  transform: rotate(-.35deg);
+}
+body.ink .log { transform: rotate(.3deg); }
+body.ink .stats h3, body.ink .log h3 { color: #8a6a42; }
+body.ink .stat-row { border-top-color: rgba(120, 80, 40, .15); color: #4a3824; }
+body.ink .log-row { border-bottom-color: rgba(120, 80, 40, .12); color: #5a4630; }
+
+/* ---------- 木牌按钮 ---------- */
+body.ink .btn {
+  background: linear-gradient(180deg, #7a4a22, #3e220e);
+  border: 1px solid #a97a3e;
+  color: #f6e7c8;
+  box-shadow: 0 3px 0 #201007, 0 8px 16px rgba(0, 0, 0, .35);
+}
+body.ink .btn:hover:not(:disabled) { background: linear-gradient(180deg, #8a5a2c, #4a2a12); }
+body.ink .btn.primary {
+  background: linear-gradient(180deg, #b04a2e, #7e2416);
+  border-color: #d9a441;
+  color: #fff;
+}
+body.ink .btn:disabled { opacity: .35; }
+
+body.ink .preview,
+body.ink .played {
+  background: rgba(20, 12, 6, .55);
+  border-color: rgba(217, 164, 65, .25);
+  color: #e8d5b0;
+}
+body.ink .played-label { color: #b79a6e; }
+body.ink .hint-line { color: #8a6f4a; }
+
+/* ---------- 三态：越玩越坏 ---------- */
+body.ink.dmg-2 .topbar { animation: inkHeartbeat 2.4s ease-in-out infinite; }
+@keyframes inkHeartbeat {
+  0%, 100% { box-shadow: inset 0 -2px 0 rgba(220, 60, 40, 0); }
+  50% { box-shadow: inset 0 -2px 0 rgba(220, 60, 40, .55); }
+}
+body.ink.dmg-2 .card { filter: saturate(.82) sepia(.12); }
+body.ink.tox-high .env { box-shadow: 0 26px 50px rgba(0, 0, 0, .5), inset 0 0 80px rgba(70, 10, 50, .28); }
+body.ink.syn-1 .env { box-shadow: 0 26px 50px rgba(0, 0, 0, .5), inset 0 0 80px rgba(90, 30, 120, .18); }
+body.ink.syn-2 .env {
+  border-top: 2px solid rgba(120, 40, 140, .65);
+  box-shadow: 0 26px 50px rgba(0, 0, 0, .55), inset 0 0 90px rgba(90, 30, 120, .3);
+}
+
+/* ---------- 浮层 ---------- */
+body.ink .modal {
+  background: linear-gradient(180deg, #f8eed6, #e6d3ac);
+  border: 1px solid #b08a52;
+  box-shadow: 0 40px 80px rgba(0, 0, 0, .6), 0 0 0 8px rgba(20, 10, 4, .35);
+}
+body.ink .toast { background: #1a1009; border: 1px solid rgba(217, 164, 65, .35); }
+
+/* ================= v2：组件级“变脏”，让三态一眼能分 ================= */
+
+/* 脏污层：盖在内容之上，正片叠底，按生命比例加深 */
+.grime {
+  position: fixed; inset: 0; z-index: 6; pointer-events: none;
+  mix-blend-mode: multiply;
+  background:
+    radial-gradient(ellipse 46% 34% at 94% 3%, rgba(70, 44, 10, .9), transparent 68%),
+    radial-gradient(ellipse 38% 30% at 3% 97%, rgba(58, 34, 8, .8), transparent 70%),
+    radial-gradient(ellipse 22% 28% at 74% 92%, rgba(88, 52, 14, .55), transparent 70%),
+    linear-gradient(180deg, rgba(226, 196, 136, .55), rgba(186, 146, 86, .7));
+  opacity: calc(var(--decay, 0) * 1.05);
+  transition: opacity .8s ease;
+}
+
+/* 低血红脉冲：盖在脏污之上 */
+.blood-pulse {
+  position: fixed; inset: 0; z-index: 7; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, transparent 42%, rgba(178, 58, 46, .42) 100%);
+  opacity: 0;
+}
+body.dmg-2 .blood-pulse { animation: inkBleed 2.4s ease-in-out infinite; }
+@keyframes inkBleed {
+  0%, 100% { opacity: .12; }
+  50% { opacity: .6; }
+}
+
+/* 卷轴：发黄、内圈发黑、木轴变暗 */
+body.dmg-1 .env { background: linear-gradient(180deg, #f0dfb8, #e2cba0); }
+body.dmg-2 .env {
+  background: linear-gradient(180deg, #e4cda0, #cfb17c);
+  box-shadow: inset 0 0 120px rgba(50, 25, 5, .42), 0 26px 50px rgba(0, 0, 0, .55);
+}
+body.dmg-1 .env-name { color: #4a3018; }
+body.dmg-2 .env-name { color: #3a220c; filter: blur(.35px); }
+body.dmg-2 .env::before, body.dmg-2 .env::after {
+  background: linear-gradient(90deg, #241208, #4a2a12 45%, #2a1408);
+}
+
+/* 药毒：紫黑渍直接长在卷轴和卡牌上 */
+body.tox-high .env {
+  box-shadow: inset 0 0 140px rgba(70, 20, 60, .45), 0 26px 50px rgba(0, 0, 0, .55);
+}
+body.tox-high .card::after {
+  background: radial-gradient(ellipse at 82% 8%, rgba(80, 20, 60, .32), transparent 65%);
+  border-color: rgba(80, 20, 60, .22);
+}
+
+/* 证候：裂纹直接压在卷轴上 */
+body.syn-2 .env {
+  background-image:
+    repeating-linear-gradient(112deg, transparent 0 70px, rgba(50, 25, 8, .2) 70px 71px),
+    linear-gradient(180deg, #e2c99a, #cfb07a);
+  border-top: 2px solid rgba(120, 40, 140, .5);
+}
+
+/* 卡牌：发灰、发褐、变暗 */
+body.dmg-1 .card { filter: sepia(.15) saturate(.85); }
+body.dmg-2 .card { filter: sepia(.4) saturate(.5) brightness(.9); }
+body.dmg-2 .card .name { color: #3f2810; }
+body.dmg-2 .card .kind { color: #6f5638; }
+
+/* 纸笺 */
+body.dmg-1 .stats, body.dmg-1 .log { background: linear-gradient(180deg, #edddb6, #e2cda1); }
+body.dmg-2 .stats, body.dmg-2 .log {
+  background: linear-gradient(180deg, #dcc395, #cbae7d);
+  box-shadow: inset 0 0 70px rgba(60, 35, 10, .3), 0 18px 30px rgba(0, 0, 0, .45);
+}
+body.dmg-2 .stats h3, body.dmg-2 .log h3 { color: #6a4a24; }
+
+/* 顶栏 */
+body.dmg-2 .topbar {
+  background: linear-gradient(180deg, rgba(42, 12, 6, .97), rgba(28, 8, 4, .82));
+  border-bottom-color: rgba(200, 60, 40, .45);
+}
+body.dmg-2 .topbar .title { color: #f0c9a0; }
+body.dmg-2 .topbar .round, body.dmg-2 .topbar .hp-label { color: #d0a070; }
+body.dmg-2 .topbar .chip { border-color: rgba(200, 120, 60, .35); color: #e8c8a0; }
+
+/* 操作区与按钮 */
+body.dmg-2 .preview, body.dmg-2 .played { background: rgba(45, 22, 8, .72); color: #e0c090; }
+body.dmg-2 .btn {
+  background: linear-gradient(180deg, #5a3418, #2a1508);
+  border-color: #7a5228;
+  color: #d8bc90;
+}
+body.dmg-2 .btn.primary {
+  background: linear-gradient(180deg, #8e2a1a, #5a140c);
+  border-color: #a85a2a;
+  color: #f0d0b0;
+}
+body.dmg-2 .hint-line { color: #b08a60; }
+
+/* ================= 主菜单 ================= */
+body.ink .home { background: transparent; }
+body.ink .home-card {
+  border-radius: 6px;
+  background: linear-gradient(180deg, #f8eed6, #e9d7b2);
+  border: 1px solid #b08a52;
+  box-shadow:
+    0 40px 90px rgba(0, 0, 0, .65),
+    0 0 0 8px rgba(20, 10, 4, .35),
+    0 0 0 9px #7a4a22;
+}
+body.ink .home-card::before { inset: 10px; border-color: rgba(176, 106, 44, .45); }
+body.ink .home h1 {
+  font-family: "STSong", "SimSun", "Songti SC", serif;
+  font-size: 42px; letter-spacing: 12px; text-indent: 12px;
+  color: #2a1a0c;
+}
+body.ink .home-sub { color: #7a6448; letter-spacing: 3px; }
+body.ink .home-seal {
+  width: 88px; height: 88px; border-radius: 10px;
+  font-family: "STSong", "SimSun", serif; font-size: 46px;
+  background: linear-gradient(145deg, #c0392b, #8a2317);
+  box-shadow: 0 0 40px rgba(200, 60, 40, .45), 0 10px 24px rgba(0, 0, 0, .4);
+}
+body.ink .home-btn {
+  background: rgba(255, 250, 235, .5);
+  border-color: #b08a52;
+  color: #3a2a18;
+  letter-spacing: 3px;
+  box-shadow: 0 2px 0 rgba(120, 80, 40, .25);
+}
+body.ink .home-btn.primary {
+  background: linear-gradient(180deg, #b04a2e, #8a2f1c);
+  border-color: #d9a441;
+  color: #fff;
+}
+body.ink .home-foot { color: #9a8260; }
+
+/* 正式页手牌不换行，八张也能扇形排开 */
+body.ink .hand { flex-wrap: nowrap; justify-content: center; overflow: visible; }
+body.ink .timeline { background: rgba(18, 10, 5, .96); border-top: 1px solid rgba(217, 164, 65, .3); }
